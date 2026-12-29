@@ -1,0 +1,68 @@
+#include "Enemy/EnemyStateDamageCap.h"
+
+#include "Library/LiveActor/ActorActionFunction.h"
+#include "Library/LiveActor/ActorFlagFunction.h"
+#include "Library/Nerve/NerveSetupUtil.h"
+#include "Library/Nerve/NerveUtil.h"
+
+#include "Enemy/EnemyCap.h"
+#include "Util/SensorMsgFunction.h"
+
+namespace {
+NERVE_IMPL(EnemyStateDamageCap, Wait);
+NERVE_IMPL(EnemyStateDamageCap, DamageCap);
+
+NERVES_MAKE_NOSTRUCT(EnemyStateDamageCap, Wait, DamageCap);
+}  // namespace
+
+EnemyStateDamageCap::EnemyStateDamageCap(al::LiveActor* actor)
+    : al::ActorStateBase("キャプチャ敵の帽子反応ステート", actor) {
+    initNerve(&Wait, 0);
+}
+
+void EnemyStateDamageCap::kill() {
+    al::setNerve(this, &Wait);
+    al::NerveStateBase::kill();
+}
+
+void EnemyStateDamageCap::createEnemyCap(const al::ActorInitInfo& info, const char* name) {
+    mEnemyCap = rs::tryCreateEnemyCap(mActor, info, name);
+}
+
+bool EnemyStateDamageCap::tryReceiveMsgCapBlow(const al::SensorMsg* msg, al::HitSensor* other,
+                                               al::HitSensor* self) {
+    if (!isCapOn() || !rs::isMsgCapAttack(msg))
+        return false;
+    rs::requestHitReactionToAttacker(msg, self, other);
+    mEnemyCap->startBlowDown(other);
+    al::setNerve(this, &DamageCap);
+    return true;
+}
+
+bool EnemyStateDamageCap::isCapOn() const {
+    return mEnemyCap && al::isAlive(mEnemyCap) && !mEnemyCap->isBlowDown();
+}
+
+void EnemyStateDamageCap::blowCap(al::HitSensor* source) {
+    if (isCapOn())
+        mEnemyCap->startBlowDown(source);
+}
+
+void EnemyStateDamageCap::resetCap() {
+    if (mEnemyCap)
+        mEnemyCap->appear();
+}
+
+void EnemyStateDamageCap::makeActorDeadCap() {
+    if (mEnemyCap)
+        mEnemyCap->makeActorDead();
+}
+
+void EnemyStateDamageCap::exeWait() {}
+
+void EnemyStateDamageCap::exeDamageCap() {
+    if (al::isFirstStep(this))
+        al::startAction(mActor, "DamageCap");
+    if (al::isActionEnd(mActor))
+        kill();
+}

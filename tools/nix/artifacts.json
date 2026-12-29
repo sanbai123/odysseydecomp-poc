@@ -1,0 +1,14 @@
+{
+    "x86_64-linux": {
+        "filename": "OdysseyDecomp-binaries_x86_64-Linux.tar.xz",
+        "hash": "sha256-gzZkfu8ELrIwH5pv/yPzbcdHzXHLacLcRAglGd+mvIA="
+    },
+    "aarch64-linux": {
+        "filename": "OdysseyDecomp-binaries_aarch64-Linux.tar.xz",
+        "hash": "sha256-LXINmDrYDl/s7TWfGFtvFmB5wpyY3zp8dRSRqbOvbCY="
+    },
+    "aarch64-darwin": {
+        "filename": "OdysseyDecomp-binaries_arm64-Darwin.tar.xz",
+        "hash": "sha256-KF8i5jx6iU0u6UUCC8evkO9QiXINj4FM0aJSLwfZTAQ="
+    }
+}

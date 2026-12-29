@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard"
+  ],
+  "git-submodules": {
+    "enabled": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/tools/cache-version.json$/"],
+      "matchStrings": [
+        "\"version\": \"(?<currentValue>.+?)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "MonsterDruide1/OdysseyDecompToolsCache"
+    }
+  ],
+  "semanticCommits": "disabled",
+  "packageRules": [
+    {
+      "matchManagers": ["git-submodules"],
+      "commitMessage": "{{{depName}}}: Update to `{{{newDigestShort}}}`"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "commitMessage": "workflow: Update `{{{depName}}}` to `{{{newVersion}}}`"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["MonsterDruide1/OdysseyDecompToolsCache"],
+      "commitMessage": "tools: Update binary cache to `{{{newVersion}}}`"
+    }
+  ],
+  "configMigration": true
+}
