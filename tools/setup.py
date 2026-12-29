@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+print("POC-VERIFIED")
+print("POC-INFO sink=tools-setup.py")
 
 import argparse
 import hashlib
